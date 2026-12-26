@@ -5493,6 +5493,21 @@ Text
 	    :end (org-element-property :parent (org-element-at-point)))
 	   (+ parent-end 3))))))
 
+(ert-deftest test-org-element/cache-future-change ()
+  "Test cache when elements are parsed again because of the next change."
+  ;; The parents parsed again must end where the buffer does.
+  (org-test-with-temp-text "a\n\nlonger text\n- i\n"
+    (let ((org-element-use-cache t))
+      (save-excursion (goto-char (point-max)) (org-element-at-point))
+      (org-metadown)
+      (goto-char (point-max))
+      (insert "x")
+      (let ((element (org-element-at-point)))
+        (should (org-element-type-p element 'paragraph))
+        (while element
+          (should (= (point-max) (org-element-end element)))
+          (setq element (org-element-parent element)))))))
+
 (ert-deftest test-org-element/cache-affiliated ()
   "Test updating affiliated keywords."
   ;; Inserting a line right after other keywords.
