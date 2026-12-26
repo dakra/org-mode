@@ -607,6 +607,24 @@ Unfolded Paragraph.
        (goto-char 1)
        ,@body)))
 
+(ert-deftest test-org-fold/edit-fold-at-bob ()
+  "Test editing the first line of a fold at the beginning of buffer.
+An error would remove all functions from `after-change-functions'."
+  (dolist (text '("* Heading\nhidden\n* Two\n"
+                  "* Heading\n** Sub\nhidden\n* Two\n"
+                  ":PROPERTIES:\n:ID: hidden\n:END:\ntext\n"
+                  "#+begin_src c\nint hidden;\n#+end_src\ntext\n"))
+    (org-test-with-temp-text text
+      (org-cycle)
+      (should (org-invisible-p (line-end-position)))
+      (let ((functions after-change-functions)
+            (this-command 'delete-region))
+        (delete-region (point) (line-end-position))
+        (should (equal functions after-change-functions)))
+      (run-hooks 'post-command-hook)
+      (search-forward "hidden")
+      (should-not (org-invisible-p (1- (point)))))))
+
 (ert-deftest test-org-fold/org-catch-invisible-edits ()
   "Test invisible edits handling."
   ;; Disable delay in `org-fold-check-before-invisible-edit'.
