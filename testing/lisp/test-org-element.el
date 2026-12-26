@@ -5508,6 +5508,24 @@ Text
           (should (= (point-max) (org-element-end element)))
           (setq element (org-element-parent element)))))))
 
+(ert-deftest test-org-element/list-struct-limit ()
+  "Test `org-element--list-struct' with a limit after the end of buffer."
+  (pcase-dolist (`(,text . ,end) '(("- z" . 4) ("- z\n" . 5) ("- z\n\n" . 5)))
+    (org-test-with-temp-text text
+      (should (equal (list end)
+                     (mapcar (lambda (item) (nth 6 item))
+                             (org-element--list-struct 10))))))
+  ;; Delete the end of buffer after a list, with an earlier change that
+  ;; the cache does not know yet.
+  (org-test-with-temp-text "a\n\n- z\n\n"
+    (let ((org-element-use-cache t))
+      (goto-char 7)
+      (org-element-at-point)
+      (goto-char 3)
+      (insert "z")
+      (delete-region (1- (point-max)) (point-max))
+      (should (org-element-at-point)))))
+
 (ert-deftest test-org-element/cache-affiliated ()
   "Test updating affiliated keywords."
   ;; Inserting a line right after other keywords.

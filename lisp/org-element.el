@@ -3479,7 +3479,7 @@ Internal function.  See `org-list-struct' for details."
 	(while t
 	  (cond
 	   ;; At limit: end all items.
-	   ((>= (point) limit)
+	   ((or (>= (point) limit) (eobp))
 	    (let ((end (progn (org-skip-whitespace 'back)
 			      (line-beginning-position 2))))
 	      (dolist (item items) (setcar (nthcdr 6 item) end)))
