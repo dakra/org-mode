@@ -2936,6 +2936,14 @@ test <point>
                 (push-mark)
                 (push-mark (point-max) nil t)
                 (org-map-entries #'point t 'region-start-level)))))
+    ;; Region that starts inside the stars of a heading.
+    (should
+     (equal '(8 15)
+            (org-test-with-temp-text "** One\n** Two\n** Three"
+              (let ((transient-mark-mode 1))
+                (push-mark (point-max) nil t)
+                (forward-char)
+                (org-map-entries #'point t 'region)))))
     ;; Tree scope.
     (should
      (equal '(13 23)
